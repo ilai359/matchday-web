@@ -1,5 +1,17 @@
+// Matches today or tomorrow say "Today" / "Tomorrow" instead of a date,
+// since people don't always remember what the date is. Compared by
+// calendar day in the phone's own time zone (midnight to midnight), the
+// same way timeAgo does.
 export function formatDate(iso: string) {
   const date = new Date(iso);
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startOfThatDay = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const diffDays = Math.round(
+    (startOfThatDay.getTime() - startOfToday.getTime()) / (1000 * 60 * 60 * 24)
+  );
+  if (diffDays === 0) return "Today";
+  if (diffDays === 1) return "Tomorrow";
   return date.toLocaleDateString(undefined, {
     weekday: "short",
     day: "numeric",
